@@ -1,0 +1,22 @@
+# Segredos e configuracoes locais
+.env
+.env.*
+!.env.example
+
+# Logs, debug e arquivos volateis de execucao
+*.jsonl
+*.log
+*.pid
+*.bak
+*.bak.*
+notify-agy-state.json
+notify-agy-confirm-*
+notify-agy-wait-*
+notify-agy-stall-*
+
+# Dependencias e temporarios
+node_modules/
+.DS_Store
+Thumbs.db
+tmp/
+*.tmp

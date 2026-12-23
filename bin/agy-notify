@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+set -euo pipefail
+exec node "${AGY_NOTIFY_SCRIPT:-$HOME/.gemini/config/notify-agy.mjs}" "$@"

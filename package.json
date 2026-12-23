@@ -1,0 +1,27 @@
+{
+  "name": "antigravity-ntfy",
+  "version": "1.0.0",
+  "description": "Notificacoes push confiaveis via ntfy para o Antigravity CLI (agy): conclusao de tarefas, confirmacao de comandos/ferramentas e alerta de travamento.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "bin": {
+    "agy-notify": "./bin/agy-notify"
+  },
+  "scripts": {
+    "test": "node --test tests/notify-agy.test.mjs",
+    "check": "node --check notify-agy.mjs && node --check tests/notify-agy.test.mjs && bash -n install.sh && bash -n bin/agy-notify"
+  },
+  "keywords": [
+    "antigravity",
+    "agy",
+    "ntfy",
+    "notifications",
+    "cli",
+    "hooks",
+    "ai-agent",
+    "wsl"
+  ]
+}
