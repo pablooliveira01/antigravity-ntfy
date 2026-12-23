@@ -5,8 +5,14 @@
 ![Platform](https://img.shields.io/badge/Platform-Linux%20%2F%20WSL2-f59e0b?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-4ef2b8?style=flat-square)
 
-**Saia da frente do PC sem perder o ritmo do seu agente de IA.**  
-Sistema leve em Node.js (zero dependências externas) que integra os hooks e logs do **Antigravity CLI (`agy`)** ao **[ntfy](https://ntfy.sh)** para enviar alertas curtos, priorizados e sem spam direto no **celular Android/iOS** e no **smartwatch** quando o agente conclui uma tarefa, trava em segundo plano ou pausa esperando sua confirmação de comando.
+**Notificações assíncronas em tempo real para o Antigravity CLI (`agy`).**  
+Integração leve em Node.js (zero dependências externas) que conecta hooks e logs de sessão ao **[ntfy](https://ntfy.sh)**, reduzindo troca de contexto e tempo ocioso em tarefas longas de agentes de IA — com alertas priorizados no celular e no smartwatch apenas quando há decisão pendente, travamento ou conclusão.
+
+<p align="center">
+  <img src="docs/preview.png" alt="Fluxo ponta a ponta do antigravity-ntfy: confirmação de comando no VS Code, push prioritário via ntfy no Android e espelhamento no smartwatch" width="820" />
+  <br />
+  <sub><em>Fluxo completo em execução: confirmação de comando no terminal do VS Code → notificação prioritária via ntfy no Android → espelhamento no smartwatch.</em></sub>
+</p>
 
 ---
 
@@ -16,10 +22,10 @@ O `notify-agy.mjs` combina **hooks do `agy`** (`PreInvocation`, `PreToolUse`, `P
 
 | Perfil (`kind`) | Prefixo no Título | Prioridade `ntfy` | Quando Dispara | Comportamento no Celular / Smartwatch |
 | :--- | :--- | :---: | :--- | :--- |
-| **`decision`** | `Decisão pendente` | **4** (`high`) | Imediato em `ask_question` / `ask_permission`, ou quando o CLI exibe confirmação real de ferramenta (`Bash`, `Edit`, `Write`, `Read`, `mcp_*`) e o usuário não responde dentro do debounce (`1.5s`) | Vibração prioritária imediata — chama atenção mesmo com tela apagada/pulso |
-| **`warn`** | `Atenção` | **4** (`high`) | Erro de execução (`ERROR`, `MAX_INVOCATIONS`, `MAX_FORCED_INVOCATIONS`, `MAX_TOKEN_BUDGET_EXCEEDED`) **ou** tarefa em segundo plano (`fullyIdle: false`) sem progresso no transcript por `10 min` | Alerta prioritário para destravar ou corrigir a sessão rapidamente |
-| **`done`** | `Concluído` | **3** (`default`) | Hook `Stop` com sessão finalizada (`fullyIdle !== false`), extraindo automaticamente a última linha limpa da resposta do agente | Notificação padrão com resumo curto (≤ 150 chars) pronto para ler no pulso |
-| **`step`** *(opcional)* | `Em andamento` | **1** (`min`) | Desativado por padrão (`AGY_SEND_PROGRESS_STEPS=false`); pode ser habilitado para updates intermediários (com throttle de 5 min) ou disparado manualmente via `agy-notify step` | Silencioso / baixa prioridade — não interrompe nem gera spam |
+| **`decision`** | `Decisão pendente` | **4** (`high`) | Imediato em `ask_question` / `ask_permission`, ou quando o CLI exibe confirmação real de ferramenta (`Bash`, `Edit`, `Write`, `Read`, `mcp_*`) e o usuário não responde dentro do debounce (`1.5s`) | Alerta prioritário com vibração imediata no celular e espelhamento no smartwatch |
+| **`warn`** | `Atenção` | **4** (`high`) | Erro de execução (`ERROR`, `MAX_INVOCATIONS`, `MAX_FORCED_INVOCATIONS`, `MAX_TOKEN_BUDGET_EXCEEDED`) **ou** tarefa em segundo plano (`fullyIdle: false`) sem progresso no transcript por `10 min` | Alerta prioritário para identificar falhas ou sessões bloqueadas sem monitoramento manual |
+| **`done`** | `Concluído` | **3** (`default`) | Hook `Stop` com sessão finalizada (`fullyIdle !== false`), extraindo automaticamente a última linha limpa da resposta do agente | Notificação padrão com resumo curto (≤ 150 chars) otimizado para leitura rápida |
+| **`step`** *(opcional)* | `Em andamento` | **1** (`min`) | Desativado por padrão (`AGY_SEND_PROGRESS_STEPS=false`); pode ser habilitado para updates intermediários (com throttle de 5 min) ou disparado manualmente via `agy-notify step` | Baixa prioridade / silencioso — sem interrupção do fluxo de trabalho |
 
 **O que NÃO dispara ruído:**
 - Execuções canceladas ou abortadas pelo usuário (`cancel` / `abort` / `interrupt`).
@@ -29,9 +35,9 @@ O `notify-agy.mjs` combina **hooks do `agy`** (`PreInvocation`, `PreToolUse`, `P
 
 ---
 
-## Preview das Notificações
+## Formato das Notificações
 
-Títulos sempre seguem `<Prefixo> · <projeto>` e o corpo remove Markdown e trunca em até `150` caracteres para caber inteiro na tela de um smartwatch:
+Os títulos seguem o padrão `<Prefixo> · <projeto>` e o corpo remove formatação Markdown, truncando em até `150` caracteres para exibição limpa tanto no celular quanto em telas compactas de smartwatch:
 
 ```text
 [PRIORIDADE 4 - HIGH]
@@ -151,7 +157,7 @@ NTFY_SERVER=https://ntfy.sh
 2. Toque em **+** e assine exatamente o mesmo nome definido em `NTFY_TOPIC`.
 3. No app do seu smartwatch (ex.: **Zepp**, Galaxy Wearable, Garmin Connect), ative o espelhamento de notificações para o app **ntfy**.
 
-### 5. Testar no pulso
+### 5. Validar entrega ponta a ponta
 ```bash
 agy-notify done "Pipeline pronto e validado!" "meu-projeto"
 agy-notify decision "Permitir comando: npm run deploy" "meu-projeto"
